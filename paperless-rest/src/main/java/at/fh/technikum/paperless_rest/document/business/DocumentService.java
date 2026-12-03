@@ -56,6 +56,26 @@ public class DocumentService {
     }
 
     @Transactional
+    public DocumentModel updateDocument(DocumentUpdateStatusModel updateStatusModel) {
+        log.debug("Try to update document-metadata of {} with the {}",
+                kv("uuid", updateStatusModel.uuid()), kv("status", updateStatusModel.status()));
+
+        ValidationModel.validate(updateStatusModel);
+
+        return documentRepoService.updateDocument(updateStatusModel);
+    }
+
+    @Transactional
+    public DocumentModel updateDocument(DocumentUpdateAiSummaryModel updateAiSummaryModel) {
+        log.debug("Try to update document-ai-summary of {}",
+                kv("uuid", updateAiSummaryModel.uuid()));
+
+        ValidationModel.validate(updateAiSummaryModel);
+
+        return documentRepoService.updateDocument(updateAiSummaryModel);
+    }
+
+    @Transactional
     public void deleteDocument(DocumentDeleteModel documentDeleteModel) {
         log.debug("Try to delete document with {}", kv("uuid", documentDeleteModel.uuid()));
 
