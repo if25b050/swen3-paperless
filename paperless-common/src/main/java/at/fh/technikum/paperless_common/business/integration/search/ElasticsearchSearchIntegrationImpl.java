@@ -63,8 +63,8 @@ public class ElasticsearchSearchIntegrationImpl implements SearchIntegration {
             SearchResponse<ElasticsearchDocument> result = esClient.search(s -> s
                             .index(DOCUMENT_INDEX_NAME)
                             .query(q -> q
-                                    .match(t -> t
-                                            .field("content")
+                                    .multiMatch(t -> t
+                                            .fields("labels", "name", "content", "summary")
                                             .query(searchTerm)
                                     )
                             ),
@@ -107,18 +107,69 @@ public class ElasticsearchSearchIntegrationImpl implements SearchIntegration {
     }
 
     @Override
-    public void indexDocument(UUID uuid, String content) {
+    public void indexDocument(UUID uuid, String filename, List<String> labels) {
         try (ElasticsearchClient esClient = createEsClient()) {
-            ElasticsearchDocument document = new ElasticsearchDocument(uuid, content);
+            ElasticsearchDocument document = new ElasticsearchDocument(uuid, filename, labels, "", "");
 
             IndexResponse response = esClient.index(i -> i
                     .index(DOCUMENT_INDEX_NAME)
                     .id(uuid.toString())
                     .document(document));
 
-            log.info("Indexed document-content {} with {}", kv("uuid", uuid), kv("version", response.version()));
+            log.info("Indexed document {} with {}", kv("uuid", uuid), kv("version", response.version()));
         } catch (IOException e) {
             throw new SearchIndexingException("There was an issue while indexing " + kv("uuid", uuid), e);
+        }
+    }
+
+    @Override
+    public void updateDocumentName(UUID uuid, String name, List<String> labels) {
+        try (ElasticsearchClient esClient = createEsClient()) {
+
+            ElasticsearchUpdateNameAndLabelsModel update = new ElasticsearchUpdateNameAndLabelsModel(name, labels);
+
+            var response = esClient.update(u -> u
+                    .doc(update)
+                    .id(uuid.toString())
+                    .index(DOCUMENT_INDEX_NAME), Void.class);
+
+            log.info("Updated index with document-name {} with {}", kv("uuid", uuid), kv("version", response.version()));
+        } catch (IOException e) {
+            throw new SearchIndexingException("There was an issue while indexing name " + kv("uuid", uuid), e);
+        }
+    }
+
+    @Override
+    public void updateDocumentContent(UUID uuid, String content) {
+        try (ElasticsearchClient esClient = createEsClient()) {
+
+            ElasticsearchUpdateContentModel update = new ElasticsearchUpdateContentModel(content);
+
+            var response = esClient.update(u -> u
+                    .doc(update)
+                    .id(uuid.toString())
+                    .index(DOCUMENT_INDEX_NAME), Void.class);
+
+            log.info("Updated index with document-content {} with {}", kv("uuid", uuid), kv("version", response.version()));
+        } catch (IOException e) {
+            throw new SearchIndexingException("There was an issue while indexing content " + kv("uuid", uuid), e);
+        }
+    }
+
+    @Override
+    public void updateDocumentSummary(UUID uuid, String summary) {
+        try (ElasticsearchClient esClient = createEsClient()) {
+
+            ElasticsearchUpdateSummaryModel update = new ElasticsearchUpdateSummaryModel(summary);
+
+            var response = esClient.update(u -> u
+                    .doc(update)
+                    .id(uuid.toString())
+                    .index(DOCUMENT_INDEX_NAME), Void.class);
+
+            log.info("Updated index with document-summary {} with {}", kv("uuid", uuid), kv("version", response.version()));
+        } catch (IOException e) {
+            throw new SearchIndexingException("There was an issue while indexing summary " + kv("uuid", uuid), e);
         }
     }
 

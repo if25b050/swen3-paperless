@@ -47,9 +47,9 @@ services:
       JAVA_TOOL_OPTIONS: "-javaagent:/app/opentelemetry-javaagent.jar"
       OTEL_SERVICE_NAME: "paperless-rest"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318"
-      OTEL_METRICS_EXPORTER: "otlp"
+      OTEL_METRICS_EXPORTER: "none"
       OTEL_LOGS_EXPORTER: "otlp"
-      OTEL_TRACES_EXPORTER: "otlp"
+      OTEL_TRACES_EXPORTER: "none"
     volumes:
       - ./agent/opentelemetry-javaagent.jar:/app/opentelemetry-javaagent.jar
       - gradle-cache:/home/gradle/.gradle
@@ -75,9 +75,9 @@ services:
       ELASTIC_URL: "http://elasticsearch:9200"
       OTEL_SERVICE_NAME: "paperless-ocr"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318"
-      OTEL_METRICS_EXPORTER: "otlp"
+      OTEL_METRICS_EXPORTER: "none"
       OTEL_LOGS_EXPORTER: "otlp"
-      OTEL_TRACES_EXPORTER: "otlp"
+      OTEL_TRACES_EXPORTER: "none"
     volumes:
       - gradle-cache:/home/gradle/.gradle
       - ./agent/opentelemetry-javaagent.jar:/app/opentelemetry-javaagent.jar
@@ -100,9 +100,9 @@ services:
       ELASTIC_URL: "http://elasticsearch:9200"
       OTEL_SERVICE_NAME: "paperless-gen-ai"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318"
-      OTEL_METRICS_EXPORTER: "otlp"
+      OTEL_METRICS_EXPORTER: "none"
       OTEL_LOGS_EXPORTER: "otlp"
-      OTEL_TRACES_EXPORTER: "otlp"
+      OTEL_TRACES_EXPORTER: "none"
     volumes:
       - gradle-cache:/home/gradle/.gradle
       - ./agent/opentelemetry-javaagent.jar:/app/opentelemetry-javaagent.jar
@@ -285,7 +285,10 @@ services:
               "mappings": {
                 "properties": {
                   "id": {"type": "keyword"},
+                  "labels": {"type": "keyword"},
+                  "name": {"type": "text"},
                   "content": {"type": "text"},
+                  "summary": {"type": "text"},
                   "timestamp": {"type": "date"}
                 }
               }

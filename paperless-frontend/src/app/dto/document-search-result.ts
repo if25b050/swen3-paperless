@@ -1,6 +1,6 @@
 import {DocumentResponse} from './response/document-response';
 
-export interface SearchResult {
+export interface DocumentSearchResult {
   document: DocumentResponse;
   type: 'filename' | 'content';
   snippet?: string;

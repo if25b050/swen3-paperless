@@ -28,9 +28,26 @@ public interface SearchIntegration {
     String getContent(UUID uuid);
 
     /**
-     * Function which indexes a new Document-Content-Entry.
+     * Function which indexes a new Document-Entry.
      */
-    void indexDocument(UUID uuid, String content);
+    void indexDocument(UUID uuid, String filename, List<String> labels);
+
+    /**
+     * Function which updates an indexed Document-Entry with the specified name and labels.
+     */
+    void updateDocumentName(UUID uuid, String name, List<String> labels);
+
+
+    /**
+     * Function which updates an indexed Document-Entry with the specified content.
+     */
+    void updateDocumentContent(UUID uuid, String content);
+
+    /**
+     * Function which updates an indexed Document-Entry with the specified summary.
+     */
+    void updateDocumentSummary(UUID uuid, String summary);
+
 
     /**
      * Function which deletes the entry of a given Document-UUID.

@@ -9,11 +9,13 @@ import at.fh.technikum.paperless_rest.common.exception.DALObjectNotFoundExceptio
 import at.fh.technikum.paperless_rest.common.model.ValidationModel;
 import at.fh.technikum.paperless_rest.document.business.model.*;
 import at.fh.technikum.paperless_rest.document.dal.DocumentRepoService;
+import at.fh.technikum.paperless_rest.label.business.model.LabelModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -52,7 +54,11 @@ public class DocumentService {
 
         ValidationModel.validate(documentUpdateModel);
 
-        return documentRepoService.updateDocument(documentUpdateModel);
+        DocumentModel documentModel = documentRepoService.updateDocument(documentUpdateModel);
+        List<String> labels = documentModel.labels().stream().map(LabelModel::name).toList();
+        searchIntegration.updateDocumentName(documentUpdateModel.uuid(), documentUpdateModel.name(), labels);
+
+        return documentModel;
     }
 
     @Transactional
@@ -71,6 +77,8 @@ public class DocumentService {
                 kv("uuid", updateAiSummaryModel.uuid()));
 
         ValidationModel.validate(updateAiSummaryModel);
+
+        searchIntegration.updateDocumentSummary(updateAiSummaryModel.uuid(), updateAiSummaryModel.aiSummary());
 
         return documentRepoService.updateDocument(updateAiSummaryModel);
     }
@@ -103,6 +111,9 @@ public class DocumentService {
 
         fileIntegration.saveFile(document.uuid(), documentCreateModel.file());
         TransactionRollbackHelper.registerRollbackFunction(() -> fileIntegration.deleteFile(document.uuid()));
+
+        searchIntegration.indexDocument(document.uuid(), documentCreateModel.name(), new ArrayList<>());
+        TransactionRollbackHelper.registerRollbackFunction(() -> searchIntegration.deleteDocument(document.uuid()));
 
         rabbitTemplate.convertAndSend(RabbitMQConfig.TRIGGER_OCR_QUEUE, document.uuid().toString());
         log.info("Sent OCR processing message to RabbitMQ for document creation uuid: {}", document.uuid());

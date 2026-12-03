@@ -4,7 +4,7 @@ import {LabelService} from '../../service/label.service';
 import {SearchService} from '../../service/search.service';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {DocumentResponse} from '../../dto/response/document-response';
-import {SearchResult} from '../../dto/search-result';
+import {DocumentSearchResult} from '../../dto/document-search-result';
 import {PdfComponent} from '../pdf/pdf.component';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
@@ -50,7 +50,7 @@ export class MainComponent implements OnInit {
   selectedFile = signal<DocumentResponse | null>(null);
 
   searchQuery = '';
-  searchResults: SearchResult[] = [];
+  searchResults: DocumentSearchResult[] = [];
 
   labelSearchQuery = '';
   isLabelDropdownOpen = false;
@@ -317,7 +317,7 @@ export class MainComponent implements OnInit {
     }
 
     const term = query.toLowerCase();
-    const results: SearchResult[] = [];
+    const results: DocumentSearchResult[] = [];
 
 
     this.searchService.searchDocuments({search: term, page: 1, pageSize: 10}).subscribe({

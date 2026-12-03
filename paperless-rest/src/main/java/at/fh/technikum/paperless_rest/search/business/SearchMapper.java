@@ -6,7 +6,7 @@ import at.fh.technikum.paperless_rest.search.api.dto.response.DocumentSearchResp
 import at.fh.technikum.paperless_rest.search.api.dto.response.SearchPagingResponse;
 import at.fh.technikum.paperless_rest.search.api.dto.response.SearchedDocumentResponse;
 import at.fh.technikum.paperless_rest.search.business.model.DocumentSearchModel;
-import at.fh.technikum.paperless_rest.search.business.model.DocumentSearchResultModel;
+import at.fh.technikum.paperless_rest.search.business.model.DocumentSearchResultsModel;
 import at.fh.technikum.paperless_rest.search.business.model.SearchPagingModel;
 import org.mapstruct.Mapper;
 
@@ -18,5 +18,5 @@ public interface SearchMapper {
 
     SearchedDocumentResponse toResponse(DocumentModel documentModel);
 
-    DocumentSearchResponse toResponse(DocumentSearchResultModel searchResultModel);
+    DocumentSearchResponse toResponse(DocumentSearchResultsModel searchResultModel);
 }
