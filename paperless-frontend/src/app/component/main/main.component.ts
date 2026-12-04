@@ -4,7 +4,6 @@ import {LabelService} from '../../service/label.service';
 import {SearchService} from '../../service/search.service';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {DocumentResponse} from '../../dto/response/document-response';
-import {DocumentSearchResult} from '../../dto/document-search-result';
 import {PdfComponent} from '../pdf/pdf.component';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
@@ -16,6 +15,7 @@ import {MatIconButton} from '@angular/material/button';
 import {MatIcon} from '@angular/material/icon';
 import {HttpErrorResponse} from '@angular/common/http';
 import {ManageLabelsDialog} from '../manage-labels/manage-labels.dialog';
+import {DocumentResponseWrapper} from '../../dto/response/document-response-wrapper';
 
 
 @Component({
@@ -50,7 +50,7 @@ export class MainComponent implements OnInit {
   selectedFile = signal<DocumentResponse | null>(null);
 
   searchQuery = '';
-  searchResults: DocumentSearchResult[] = [];
+  searchResults = signal<DocumentResponseWrapper[]>([]);
 
   labelSearchQuery = '';
   isLabelDropdownOpen = false;
@@ -312,54 +312,27 @@ export class MainComponent implements OnInit {
     this.searchQuery = query;
 
     if (!query.trim()) {
-      this.searchResults = [];
+      this.searchResults.set([]);
       return;
     }
 
     const term = query.toLowerCase();
-    const results: DocumentSearchResult[] = [];
-
 
     this.searchService.searchDocuments({search: term, page: 1, pageSize: 10}).subscribe({
       next: response => {
-        response.list.forEach((doc: DocumentResponse) => {
-          results.push({
-            document: doc,
-            type: 'filename'
-          });
-        })
-
-        // TODO Backend-Kompatibel einbauen
-        // Suche im Inhalt der PDF
-        // const contentIndex = fileItem.extractedText.toLowerCase().indexOf(term);
-        // if (contentIndex !== -1) {
-        //   // Erstelle Snippet um den Suchbegriff
-        //   const start = Math.max(0, contentIndex - 30);
-        //   const end = Math.min(fileItem.extractedText.length, contentIndex + term.length + 30)
-        //   const snippet = fileItem.extractedText.substring(start, end);
-        //
-        //   results.push({
-        //     id: fileItem.file.name + '-content',
-        //     type: 'content',
-        //     fileItem,
-        //     snippet
-        //   });
-        // }
-
-        this.searchResults = results;
-        this.cdr.detectChanges();
+        this.searchResults.set(response.list);
       },
       error: error => {
         // TODO Error Handling
         console.log(error);
-        this.searchResults = [];
+        this.searchResults.set([]);
       }
     });
   }
 
   selectFile(document: DocumentResponse): void {
     this.selectedFile.set(document);
-    this.searchResults = [];
+    this.searchResults.set([]);
 
     const docLabelUuids = document.labels?.map(l => l.uuid) || [];
     this.labels.forEach(label => {

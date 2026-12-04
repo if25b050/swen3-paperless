@@ -1,7 +1,7 @@
-import {DocumentResponse} from './document-response';
 import {SearchPagingResponse} from './search-paging-response';
+import {DocumentResponseWrapper} from './document-response-wrapper';
 
 export interface DocumentSearchResponse {
-  list: DocumentResponse[];
+  list: DocumentResponseWrapper[];
   paging: SearchPagingResponse;
 }

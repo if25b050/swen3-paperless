@@ -4,6 +4,7 @@ import at.fh.technikum.paperless_common.business.exception.SearchException;
 import at.fh.technikum.paperless_common.business.exception.SearchIndexingException;
 import at.fh.technikum.paperless_common.business.properties.ElasticsearchProperties;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch.core.DeleteResponse;
 import co.elastic.clients.elasticsearch.core.GetResponse;
 import co.elastic.clients.elasticsearch.core.IndexResponse;
@@ -18,6 +19,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static at.fh.technikum.paperless_common.business.BusinessUtil.kv;
 
@@ -52,33 +54,64 @@ public class ElasticsearchSearchIntegrationImpl implements SearchIntegration {
     }
 
     @Override
-    public List<UUID> search(String searchTerm) {
+    public List<SearchResult> search(String searchTerm) {
         return search(searchTerm, 1000);
     }
 
     @Override
-    public List<UUID> search(String searchTerm, int limit) {
+    public List<SearchResult> search(String searchTerm, int limit) {
         try (ElasticsearchClient esClient = createEsClient()) {
 
             SearchResponse<ElasticsearchDocument> result = esClient.search(s -> s
                             .index(DOCUMENT_INDEX_NAME)
                             .query(q -> q
-                                    .multiMatch(t -> t
-                                            .fields("labels", "name", "content", "summary")
-                                            .query(searchTerm)
+                                    .bool(b -> b
+                                            .should(
+                                                    new Query.Builder().match(m -> m
+                                                                    .field("name")
+                                                                    .queryName("name")
+                                                                    .query(searchTerm))
+                                                            .build(),
+                                                    new Query.Builder().match(m -> m
+                                                                    .field("labels")
+                                                                    .queryName("labels")
+                                                                    .query(searchTerm))
+                                                            .build(),
+                                                    new Query.Builder().match(m -> m
+                                                                    .field("content")
+                                                                    .queryName("content")
+                                                                    .query(searchTerm))
+                                                            .build(),
+                                                    new Query.Builder().match(m -> m
+                                                                    .field("summary")
+                                                                    .queryName("summary")
+                                                                    .query(searchTerm))
+                                                            .build()
+
+                                            )
                                     )
                             ),
                     ElasticsearchDocument.class
             );
 
-            List<UUID> resultUUIDs = result.hits().hits().stream()
-                    .map(ed -> ed.source() != null ? ed.source().id() : null)
+            List<SearchResult> searchResults = result.hits().hits().stream()
+                    .map(ed -> {
+                        UUID uuid = ed.source() != null ? ed.source().id() : null;
+                        if (uuid != null) {
+                            return new SearchResult(uuid, ed.matchedQueries().keySet().stream()
+                                    .map(SearchProperty::fromElasticProp)
+                                    .filter(Objects::nonNull)
+                                    .collect(Collectors.toSet()));
+                        }
+
+                        return null;
+                    })
                     .filter(Objects::nonNull)
                     .toList();
 
-            log.info("Found {} results", kv("count", resultUUIDs.size()));
+            log.info("Found {} results", kv("count", searchResults.size()));
 
-            return resultUUIDs;
+            return searchResults;
         } catch (IOException e) {
             throw new SearchException("There was an issue while searching " + kv("term", searchTerm), e);
         }

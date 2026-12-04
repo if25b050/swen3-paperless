@@ -30,8 +30,8 @@ public class SearchService {
         // TODO Implement real stuff
 
         List<DocumentSearchResultModel> foundDocuments = searchIntegration.search(searchModel.search())
-                .stream().map(documentRepoService::getDocumentById)
-                .map(documentModel -> new DocumentSearchResultModel(documentModel, SearchType.CONTENT))
+                .stream()
+                .map(sr -> new DocumentSearchResultModel(documentRepoService.getDocumentById(sr.uuid()), sr.hitProperties()))
                 .toList();
 
         return new DocumentSearchResultsModel(foundDocuments, new SearchPagingModel(foundDocuments.size(), foundDocuments.size()));

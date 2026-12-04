@@ -10,17 +10,17 @@ public interface SearchIntegration {
 
     /**
      * Function which searches the content of the documents
-     * and returns a list of matching UUIDs.
+     * and returns a list of matching {@link SearchResult SearchResults}.
      */
-    List<UUID> search(String searchTerm);
+    List<SearchResult> search(String searchTerm);
 
     /**
      * Function which searches the content of the documents
-     * and returns a list of matching UUIDs.
+     * and returns a list of matching {@link SearchResult SearchResults}.
      * <p>
      * The limit-parameter can be used to limit the maximum amount of results.
      */
-    List<UUID> search(String searchTerm, int limit);
+    List<SearchResult> search(String searchTerm, int limit);
 
     /**
      * Function which retrieves the content of a given Document-UUID.

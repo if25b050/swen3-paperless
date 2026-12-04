@@ -69,29 +69,40 @@
         />
 
         <!-- Suchergebnisse Dropdown mit korrekten Klassen -->
-        @if (searchResults.length > 0) {
+        @if (searchResults().length > 0) {
           <ul class="search-results-dropdown">
-            @for (result of searchResults; track result.document.uuid) {
+            @for (result of searchResults(); track result.document.uuid) {
               <li
-                (click)="selectFile(result.document); searchQuery='';"
-                [class.result-item-filename]="result.type === 'filename'"
-                [class.result-item-content]="result.type === 'content'">
+                (click)="selectFile(result.document); searchQuery='';">
 
                 <div class="result-header">
                   <span class="result-title">📄 {{ result.document.name }}</span>
-                  <span
-                    class="result-badge"
-                    [class.badge-filename]="result.type === 'filename'"
-                    [class.badge-content]="result.type === 'content'">
-                    {{ result.type === 'filename' ? 'Titel' : 'Inhalt' }}
-                  </span>
-                </div>
+                  @for (type of result.types; track type) {
+                    <span
+                      class="result-badge"
+                      [class.badge-filename]="type === 'NAME'"
+                      [class.badge-content]="type === 'CONTENT'"
+                      [class.badge-labels]="type === 'LABELS'"
+                      [class.badge-summary]="type === 'SUMMARY'"
 
-                @if (result.type === 'content' && result.snippet) {
-                  <div class="result-snippet">
-                    ...{{ result.snippet }}...
-                  </div>
-                }
+                    >
+                      @switch (type) {
+                        @case ("NAME") {
+                          Name
+                        }
+                        @case ("CONTENT") {
+                          Inhalt
+                        }
+                        @case ("LABELS") {
+                          Labels
+                        }
+                        @case ("SUMMARY") {
+                          Zusammenfassung
+                        }
+                      }
+                  </span>
+                  }
+                </div>
               </li>
             }
           </ul>
