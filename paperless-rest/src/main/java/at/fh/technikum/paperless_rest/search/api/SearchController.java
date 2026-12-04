@@ -5,7 +5,7 @@ import at.fh.technikum.paperless_rest.search.api.dto.response.DocumentSearchResp
 import at.fh.technikum.paperless_rest.search.business.SearchMapper;
 import at.fh.technikum.paperless_rest.search.business.SearchService;
 import at.fh.technikum.paperless_rest.search.business.model.DocumentSearchModel;
-import at.fh.technikum.paperless_rest.search.business.model.DocumentSearchResultModel;
+import at.fh.technikum.paperless_rest.search.business.model.DocumentSearchResultsModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,7 +31,7 @@ public class SearchController {
     public DocumentSearchResponse searchDocuments(@RequestBody DocumentSearchRequest searchRequest) {
         DocumentSearchModel searchModel = searchMapper.toModel(searchRequest);
 
-        DocumentSearchResultModel documentSearchResultModel = searchService.searchDocuments(searchModel);
+        DocumentSearchResultsModel documentSearchResultModel = searchService.searchDocuments(searchModel);
 
         log.info("Searched for documents with {}, and found {}. With page {} and {}", kv("search", searchRequest.search()),
                 kv("count", documentSearchResultModel.paging().maxCount()), kv("page", searchRequest.page()),

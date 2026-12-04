@@ -8,6 +8,7 @@ services:
       - backend
       - services
       - full
+      - full-with-kibana
     environment:
       POSTGRES_USER: paperless
       POSTGRES_PASSWORD: paperless
@@ -33,6 +34,7 @@ services:
     profiles:
       - backend
       - full
+      - full-with-kibana
     build:
       dockerfile: rest.Dockerfile
     env_file:
@@ -42,14 +44,16 @@ services:
       DATABASE_URL: "jdbc:postgresql://db:5432/paperless"
       S3_URL: "http://rustfs:9000"
       ELASTIC_URL: "http://elasticsearch:9200"
+      RABBITMQ_HOST: "rabbitmq"
       JAVA_TOOL_OPTIONS: "-javaagent:/app/opentelemetry-javaagent.jar"
       OTEL_SERVICE_NAME: "paperless-rest"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318"
-      OTEL_METRICS_EXPORTER: "otlp"
+      OTEL_METRICS_EXPORTER: "none"
       OTEL_LOGS_EXPORTER: "otlp"
-      OTEL_TRACES_EXPORTER: "otlp"
+      OTEL_TRACES_EXPORTER: "none"
     volumes:
       - ./agent/opentelemetry-javaagent.jar:/app/opentelemetry-javaagent.jar
+      - gradle-cache:/home/gradle/.gradle
     ports:
       - "8080:8080"
   ocr:
@@ -61,6 +65,7 @@ services:
     profiles:
       - backend
       - full
+      - full-with-kibana
     build:
       dockerfile: ocr.Dockerfile
     env_file:
@@ -69,12 +74,14 @@ services:
       JAVA_TOOL_OPTIONS: "-javaagent:/app/opentelemetry-javaagent.jar"
       S3_URL: "http://rustfs:9000"
       ELASTIC_URL: "http://elasticsearch:9200"
+      RABBITMQ_HOST: "rabbitmq"
       OTEL_SERVICE_NAME: "paperless-ocr"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318"
-      OTEL_METRICS_EXPORTER: "otlp"
+      OTEL_METRICS_EXPORTER: "none"
       OTEL_LOGS_EXPORTER: "otlp"
-      OTEL_TRACES_EXPORTER: "otlp"
+      OTEL_TRACES_EXPORTER: "none"
     volumes:
+      - gradle-cache:/home/gradle/.gradle
       - ./agent/opentelemetry-javaagent.jar:/app/opentelemetry-javaagent.jar
 
   gen-ai:
@@ -85,6 +92,7 @@ services:
     profiles:
       - backend
       - full
+      - full-with-kibana
     build:
       dockerfile: gen-ai.Dockerfile
     env_file:
@@ -92,12 +100,14 @@ services:
     environment:
       JAVA_TOOL_OPTIONS: "-javaagent:/app/opentelemetry-javaagent.jar"
       ELASTIC_URL: "http://elasticsearch:9200"
+      RABBITMQ_HOST: "rabbitmq"
       OTEL_SERVICE_NAME: "paperless-gen-ai"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318"
-      OTEL_METRICS_EXPORTER: "otlp"
+      OTEL_METRICS_EXPORTER: "none"
       OTEL_LOGS_EXPORTER: "otlp"
-      OTEL_TRACES_EXPORTER: "otlp"
+      OTEL_TRACES_EXPORTER: "none"
     volumes:
+      - gradle-cache:/home/gradle/.gradle
       - ./agent/opentelemetry-javaagent.jar:/app/opentelemetry-javaagent.jar
 
   frontend:
@@ -105,6 +115,7 @@ services:
     profiles:
       - frontend
       - full
+      - full-with-kibana
     depends_on:
       - backend
     build:
@@ -119,6 +130,7 @@ services:
       - backend
       - services
       - full
+      - full-with-kibana
     env_file:
       - path: paperless-common/.env
         required: true
@@ -141,6 +153,7 @@ services:
       - backend
       - services
       - full
+      - full-with-kibana
     security_opt:
       - "no-new-privileges:true"
     ports:
@@ -216,6 +229,11 @@ services:
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:${STACK_VERSION}
     container_name: elasticsearch
+    profiles:
+      - backend
+      - services
+      - full
+      - full-with-kibana
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=true
@@ -270,7 +288,10 @@ services:
               "mappings": {
                 "properties": {
                   "id": {"type": "keyword"},
+                  "labels": {"type": "keyword"},
+                  "name": {"type": "text"},
                   "content": {"type": "text"},
+                  "summary": {"type": "text"},
                   "timestamp": {"type": "date"}
                 }
               }
@@ -318,12 +339,11 @@ services:
             "password": "${REST_ELASTIC_PASSWORD}",
             "roles": ["paperless_writer_role"]
           }'
-  
-  
-
   kibana:
     image: docker.elastic.co/kibana/kibana:${STACK_VERSION}
     container_name: kibana
+    profiles:
+      - full-with-kibana
     ports:
       - "5601:5601"
     environment:
@@ -337,6 +357,11 @@ services:
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.165.0
     container_name: otel-collector
+    profiles:
+      - backend
+      - services
+      - full
+      - full-with-kibana
     environment:
       OTEL_ELASTIC_USER: ${OTEL_ELASTIC_USER}
       OTEL_ELASTIC_PASSWORD: ${OTEL_ELASTIC_PASSWORD}
@@ -350,6 +375,7 @@ services:
       - es-setup
 
 volumes:
+  gradle-cache:
   db:
   rustfs_data:
   rustfs_logs:

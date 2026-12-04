@@ -67,7 +67,7 @@ public class OcrWorker {
             }
 
             String fullText = extractedText.toString().trim();
-            searchIntegration.indexDocument(uuid, fullText);
+            searchIntegration.updateDocumentContent(uuid, fullText);
             log.info("Indexed OCR text ({} chars) for document {}", fullText.length(), kv("uuid", uuid));
 
             rabbitTemplate.convertAndSend(RabbitMQConfig.OCR_FINISHED_QUEUE, documentUuid);
